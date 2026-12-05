@@ -257,7 +257,22 @@ def update_me(
     if body.name is not None:
         user.name = body.name.strip()
     if body.email is not None:
-        user.email = body.email.lower().strip()
+        new_email = str(body.email).lower().strip()
+        if new_email != user.email:
+            taken = (
+                db.query(User)
+                .filter(User.email == new_email, User.id != user.id)
+                .first()
+            )
+            if taken:
+                raise HTTPException(status_code=400, detail="Email already registered")
+            user.email = new_email
+            user.email_verified = False
+            raw = create_email_token(db, user.id, "verify")
+            try:
+                send_verify_email(user.email, raw)
+            except Exception as exc:
+                print("WARNING: verify email after address change failed:", exc)
     if body.currency is not None:
         user.currency = body.currency
     if body.savings_goal is not None:
@@ -277,7 +292,7 @@ def change_password(
 ):
     if not check_password(body.current_password, user.password_hash):
         raise HTTPException(status_code=400, detail="Current password is wrong")
-    if len(body.new_password) < 4:
+    if len(body.new_password) < 8:
         raise HTTPException(status_code=400, detail="New password too short")
     user.password_hash = hash_password(body.new_password)
     db.commit()
@@ -305,7 +320,7 @@ def reset_password(body: ResetPasswordIn, db: Session = Depends(get_db)):
     user = db.get(User, row.user_id)
     if not user:
         raise HTTPException(status_code=400, detail="User not found")
-    if len(body.new_password) < 4:
+    if len(body.new_password) < 8:
         raise HTTPException(status_code=400, detail="New password too short")
     user.password_hash = hash_password(body.new_password)
     user.failed_login_count = 0

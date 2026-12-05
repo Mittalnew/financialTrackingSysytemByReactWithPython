@@ -25,17 +25,18 @@ type MonthRow = { month: string; income: number; expense: number }
 type CategoryRow = { name: string; value: number }
 type DayRow = { name: string; amount: number }
 
-export function TrendChart({ data, className = 'h-56' }: { data: MonthRow[]; className?: string }) {
+export function TrendChart({ data, className = 'h-48 sm:h-56' }: { data: MonthRow[]; className?: string }) {
   return (
-    <div className={className}>
+    <div className={`min-w-0 ${className}`}>
       <ResponsiveContainer width="100%" height="100%">
-        <AreaChart data={data}>
+        <AreaChart data={data} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>
           <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="rgba(20,32,28,0.08)" />
-          <XAxis dataKey="month" tickLine={false} axisLine={false} tick={{ fill: '#5c6b64', fontSize: 12 }} />
+          <XAxis dataKey="month" tickLine={false} axisLine={false} tick={{ fill: '#5c6b64', fontSize: 11 }} />
           <YAxis
+            width={36}
             tickLine={false}
             axisLine={false}
-            tick={{ fill: '#5c6b64', fontSize: 12 }}
+            tick={{ fill: '#5c6b64', fontSize: 11 }}
             tickFormatter={(v) => `${v / 1000}k`}
           />
           <Tooltip formatter={formatChartValue} />
@@ -66,12 +67,12 @@ export function CategoryDonut({ data }: { data: CategoryRow[] }) {
 
 export function IncomeExpenseBars({ data }: { data: MonthRow[] }) {
   return (
-    <div className="h-52">
+    <div className="h-48 min-w-0 sm:h-52">
       <ResponsiveContainer width="100%" height="100%">
-        <BarChart data={data}>
+        <BarChart data={data} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>
           <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="rgba(20,32,28,0.08)" />
-          <XAxis dataKey="month" tickLine={false} axisLine={false} tick={{ fill: '#5c6b64', fontSize: 12 }} />
-          <YAxis tickLine={false} axisLine={false} tick={{ fill: '#5c6b64', fontSize: 12 }} />
+          <XAxis dataKey="month" tickLine={false} axisLine={false} tick={{ fill: '#5c6b64', fontSize: 11 }} />
+          <YAxis width={36} tickLine={false} axisLine={false} tick={{ fill: '#5c6b64', fontSize: 11 }} />
           <Tooltip formatter={formatChartValue} />
           <Bar dataKey="income" fill="#0b7a6e" radius={[4, 4, 0, 0]} />
           <Bar dataKey="expense" fill="#d97757" radius={[4, 4, 0, 0]} />
@@ -83,17 +84,17 @@ export function IncomeExpenseBars({ data }: { data: MonthRow[] }) {
 
 export function CategoryBarChart({ data }: { data: CategoryRow[] }) {
   return (
-    <div className="h-52">
+    <div className="h-48 min-w-0 sm:h-52">
       <ResponsiveContainer width="100%" height="100%">
-        <BarChart data={data} layout="vertical" margin={{ left: 16 }}>
+        <BarChart data={data} layout="vertical" margin={{ left: 4, right: 8 }}>
           <XAxis type="number" hide />
           <YAxis
             type="category"
             dataKey="name"
             tickLine={false}
             axisLine={false}
-            width={80}
-            tick={{ fill: '#5c6b64', fontSize: 12 }}
+            width={72}
+            tick={{ fill: '#5c6b64', fontSize: 11 }}
           />
           <Tooltip formatter={formatChartValue} />
           <Bar dataKey="value" radius={[0, 6, 6, 0]}>
@@ -109,11 +110,11 @@ export function CategoryBarChart({ data }: { data: CategoryRow[] }) {
 
 export function DailySpendChart({ data }: { data: DayRow[] }) {
   return (
-    <div className="h-52">
+    <div className="h-48 min-w-0 sm:h-52">
       <ResponsiveContainer width="100%" height="100%">
-        <LineChart data={data}>
-          <XAxis dataKey="name" tickLine={false} axisLine={false} tick={{ fill: '#5c6b64', fontSize: 12 }} />
-          <YAxis tickLine={false} axisLine={false} tick={{ fill: '#5c6b64', fontSize: 12 }} />
+        <LineChart data={data} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>
+          <XAxis dataKey="name" tickLine={false} axisLine={false} tick={{ fill: '#5c6b64', fontSize: 11 }} />
+          <YAxis width={36} tickLine={false} axisLine={false} tick={{ fill: '#5c6b64', fontSize: 11 }} />
           <Tooltip formatter={formatChartValue} />
           <Line type="monotone" dataKey="amount" stroke="#0b7a6e" strokeWidth={2} dot={false} />
         </LineChart>

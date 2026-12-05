@@ -48,15 +48,19 @@ def _add_missing_columns() -> None:
         if "source" not in cols:
             with engine.begin() as conn:
                 conn.execute(text("ALTER TABLE transactions ADD COLUMN source VARCHAR(20) DEFAULT 'manual'"))
+        # SQLite rejects non-constant defaults on ALTER ADD COLUMN.
         stamp = "DATETIME" if IS_SQLITE else "TIMESTAMPTZ"
         for column in ("created_at", "updated_at"):
             if column not in cols:
                 with engine.begin() as conn:
-                    conn.execute(
-                        text(
-                            f"ALTER TABLE transactions ADD COLUMN {column} {stamp} DEFAULT CURRENT_TIMESTAMP"
+                    if IS_SQLITE:
+                        conn.execute(text(f"ALTER TABLE transactions ADD COLUMN {column} {stamp}"))
+                    else:
+                        conn.execute(
+                            text(
+                                f"ALTER TABLE transactions ADD COLUMN {column} {stamp} DEFAULT CURRENT_TIMESTAMP"
+                            )
                         )
-                    )
                     conn.execute(
                         text(f"UPDATE transactions SET {column} = CURRENT_TIMESTAMP WHERE {column} IS NULL")
                     )

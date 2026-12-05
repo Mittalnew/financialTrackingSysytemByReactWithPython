@@ -4,8 +4,10 @@ import { Link, useNavigate } from 'react-router-dom'
 import { HiOutlineFlag, HiOutlineLockClosed, HiOutlineUser } from 'react-icons/hi2'
 import { apiChangePassword } from '../api'
 import Button from '../components/ui/Button'
-import Spinner, { PageLoader, useDataReady } from '../components/ui/Spinner'
+import Alert from '../components/ui/Alert'
+import Spinner, { PageLoader, useFetchState } from '../components/ui/Spinner'
 import Card from '../components/ui/Card'
+import EmptyState from '../components/ui/EmptyState'
 import Input from '../components/ui/Input'
 import Select from '../components/ui/Select'
 import CategoryField from '../components/CategoryField'
@@ -19,7 +21,7 @@ import { budgetProgress } from '../utils/budgets'
 import { currentMonth, formatINR, initials } from '../utils/format'
 
 export default function Settings() {
-  const ready = useDataReady()
+  const { loading, error } = useFetchState()
   const user = useAppSelector((s) => s.auth.user)!
   const budgets = useAppSelector((s) => s.budgets.items)
   const items = useAppSelector((s) => s.transactions.items)
@@ -75,8 +77,8 @@ export default function Settings() {
       showToast('New passwords do not match', 'error')
       return
     }
-    if (newPassword.length < 4) {
-      showToast('New password must be at least 4 characters', 'error')
+    if (newPassword.length < 8) {
+      showToast('New password must be at least 8 characters', 'error')
       return
     }
     setSavingPassword(true)
@@ -126,7 +128,14 @@ export default function Settings() {
     }
   }
 
-  if (!ready) return <PageLoader />
+  if (loading) return <PageLoader />
+  if (error) {
+    return (
+      <div className="animate-rise space-y-4">
+        <Alert tone="error" message={error} />
+      </div>
+    )
+  }
 
   return (
     <div className="animate-rise space-y-5">
@@ -209,7 +218,7 @@ export default function Settings() {
               value={newPassword}
               onChange={(e) => setNewPassword(e.target.value)}
               required
-              minLength={4}
+              minLength={8}
             />
             <Input
               label="Confirm new password"
@@ -217,7 +226,7 @@ export default function Settings() {
               value={confirmPassword}
               onChange={(e) => setConfirmPassword(e.target.value)}
               required
-              minLength={4}
+              minLength={8}
             />
             <Button type="submit" loading={savingPassword}>
               Update password
@@ -240,9 +249,9 @@ export default function Settings() {
 
           <form
             onSubmit={handleSaveBudget}
-            className="mb-5 flex flex-wrap items-end gap-3 rounded-2xl bg-[#f4f8f5] p-3"
+            className="mb-5 grid grid-cols-1 gap-3 rounded-2xl bg-[#f4f8f5] p-3 sm:flex sm:flex-wrap sm:items-end"
           >
-            <div className="min-w-36 flex-1">
+            <div className="min-w-0 flex-1 sm:min-w-36">
               <CategoryField
                 label="Category"
                 value={category}
@@ -250,7 +259,7 @@ export default function Settings() {
                 includeSalary={false}
               />
             </div>
-            <div className="min-w-32 flex-1">
+            <div className="min-w-0 flex-1 sm:min-w-32">
               <Input
                 label="Limit (₹)"
                 type="number"
@@ -260,13 +269,13 @@ export default function Settings() {
                 required
               />
             </div>
-            <Button type="submit" loading={savingBudget}>
+            <Button type="submit" className="w-full sm:w-auto" loading={savingBudget}>
               Save
             </Button>
           </form>
 
           {rows.length === 0 ? (
-            <p className="text-sm text-[#5c6b64]">No budgets yet.</p>
+            <EmptyState title="No budgets yet." hint="Set a category limit above." />
           ) : (
             <ul className="space-y-4">
               {rows.map((row) => (

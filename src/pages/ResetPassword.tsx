@@ -34,8 +34,8 @@ export default function ResetPassword() {
       setError('Passwords do not match')
       return
     }
-    if (password.length < 4) {
-      setError('Password must be at least 4 characters')
+    if (password.length < 8) {
+      setError('Password must be at least 8 characters')
       return
     }
     setLoading(true)
@@ -64,7 +64,7 @@ export default function ResetPassword() {
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               required
-              minLength={4}
+              minLength={8}
             />
             <Input
               label="Confirm password"
@@ -72,7 +72,7 @@ export default function ResetPassword() {
               value={confirm}
               onChange={(e) => setConfirm(e.target.value)}
               required
-              minLength={4}
+              minLength={8}
             />
             <Button type="submit" className="w-full py-3" loading={loading}>
               {loading ? 'Saving…' : 'Update password'}

@@ -1,9 +1,11 @@
 import { useState } from 'react'
 import type { FormEvent } from 'react'
 import { useNavigate } from 'react-router-dom'
+import Alert from '../components/ui/Alert'
 import Button from '../components/ui/Button'
 import Card from '../components/ui/Card'
 import Input from '../components/ui/Input'
+import { PageLoader, useFetchState } from '../components/ui/Spinner'
 import { useToast } from '../context/ToastContext'
 import { useAppDispatch, useAppSelector } from '../store'
 import { saveProfile } from '../store/authSlice'
@@ -14,6 +16,7 @@ import { currentMonth } from '../utils/format'
 const LIMITS = ['Rent', 'Food', 'Travel', 'Shopping'] as const
 
 export default function Onboarding() {
+  const { loading, error } = useFetchState()
   const user = useAppSelector((s) => s.auth.user)
   const items = useAppSelector((s) => s.transactions.items)
   const budgets = useAppSelector((s) => s.budgets.items)
@@ -73,6 +76,15 @@ export default function Onboarding() {
     } finally {
       setSaving(false)
     }
+  }
+
+  if (loading) return <PageLoader />
+  if (error) {
+    return (
+      <div className="animate-rise mx-auto max-w-lg space-y-4">
+        <Alert tone="error" message={error} />
+      </div>
+    )
   }
 
   return (

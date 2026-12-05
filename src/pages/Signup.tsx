@@ -53,7 +53,7 @@ export default function Signup() {
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               required
-              minLength={4}
+              minLength={8}
             />
             <Button type="submit" className="w-full py-3" loading={status === 'loading'}>
               {status === 'loading' ? 'Creating…' : 'Sign up'}

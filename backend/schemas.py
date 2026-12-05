@@ -4,7 +4,7 @@ Pydantic schemas = JSON shapes going in/out of the API.
 Think of these like TypeScript types for the backend.
 """
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, EmailStr, Field
 
 
 # ---------- Auth ----------
@@ -12,19 +12,19 @@ from pydantic import BaseModel, Field
 
 class SignupIn(BaseModel):
     name: str = Field(min_length=1)
-    email: str = Field(min_length=3)
-    password: str = Field(min_length=4)
+    email: EmailStr
+    password: str = Field(min_length=8)
 
 
 class LoginIn(BaseModel):
-    email: str
+    email: EmailStr
     password: str
 
 
 class UserOut(BaseModel):
     id: str
     name: str
-    email: str
+    email: EmailStr
     currency: str
     savings_goal: float = 0
     onboarded: bool = False
@@ -53,7 +53,7 @@ class LogoutIn(BaseModel):
 
 class ProfileUpdate(BaseModel):
     name: str | None = None
-    email: str | None = None
+    email: EmailStr | None = None
     currency: str | None = None
     savings_goal: float | None = None
     onboarded: bool | None = None
@@ -61,24 +61,24 @@ class ProfileUpdate(BaseModel):
 
 class ChangePasswordIn(BaseModel):
     current_password: str
-    new_password: str = Field(min_length=4)
+    new_password: str = Field(min_length=8)
 
 
 class ForgotPasswordIn(BaseModel):
     """Only email — we send a reset link (never set password here)."""
 
-    email: str
+    email: EmailStr
 
 
 class ResendVerifyIn(BaseModel):
     """Only email — send a new verify link if account exists and is unverified."""
 
-    email: str
+    email: EmailStr
 
 
 class ResetPasswordIn(BaseModel):
     token: str
-    new_password: str = Field(min_length=4)
+    new_password: str = Field(min_length=8)
 
 
 class VerifyEmailIn(BaseModel):

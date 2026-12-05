@@ -16,6 +16,16 @@ export function useDataReady() {
   return txReady && budgetReady
 }
 
+/** Loading / error / empty for pages that load transactions + budgets. */
+export function useFetchState() {
+  const tx = useAppSelector((s) => s.transactions)
+  const budgets = useAppSelector((s) => s.budgets)
+  const loading = !(tx.ready && budgets.ready)
+  const error = tx.error || budgets.error
+  const empty = !loading && !error && tx.items.length === 0
+  return { loading, error, empty, ready: !loading }
+}
+
 export function PageLoader() {
   return (
     <div className="grid min-h-[50vh] place-items-center text-[#0b7a6e]">

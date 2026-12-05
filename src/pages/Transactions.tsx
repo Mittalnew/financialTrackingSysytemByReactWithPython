@@ -12,7 +12,8 @@ import Select from '../components/ui/Select'
 import TransactionForm from '../components/TransactionForm'
 import { useCategoryNames } from '../components/CategoryField'
 import { apiImportStatement } from '../api'
-import Spinner, { PageLoader, useDataReady } from '../components/ui/Spinner'
+import Alert from '../components/ui/Alert'
+import Spinner, { PageLoader, useFetchState } from '../components/ui/Spinner'
 import { useToast } from '../context/ToastContext'
 import { useAppDispatch, useAppSelector } from '../store'
 import {
@@ -31,7 +32,7 @@ import { parseStatement, type DraftRow } from '../utils/statement'
 const PAGE_SIZE = 12
 
 export default function Transactions() {
-  const ready = useDataReady()
+  const { loading, error } = useFetchState()
   const dispatch = useAppDispatch()
   const { showToast } = useToast()
   const { items, filters } = useAppSelector((s) => s.transactions)
@@ -145,22 +146,31 @@ export default function Transactions() {
     showToast('CSV downloaded')
   }
 
-  if (!ready) return <PageLoader />
+  if (loading) return <PageLoader />
+  if (error) {
+    return (
+      <div className="animate-rise space-y-4">
+        <Alert tone="error" message={error} />
+      </div>
+    )
+  }
 
   return (
     <div className="animate-rise">
       <Header
         title="Transactions"
         action={
-          <div className="flex flex-wrap gap-2">
+          <div className="grid w-full grid-cols-1 gap-2 sm:flex sm:w-auto sm:flex-wrap">
             <input ref={fileRef} type="file" accept=".csv,text/csv" hidden onChange={handleFile} />
-            <Button type="button" variant="secondary" onClick={() => fileRef.current?.click()}>
+            <Button type="button" variant="secondary" className="w-full sm:w-auto" onClick={() => fileRef.current?.click()}>
               Upload statement
             </Button>
-            <Button type="button" variant="secondary" onClick={handleExportCsv}>
+            <Button type="button" variant="secondary" className="w-full sm:w-auto" onClick={handleExportCsv}>
               Export CSV
             </Button>
-            <Button onClick={openAdd}>Add transaction</Button>
+            <Button className="w-full sm:w-auto" onClick={openAdd}>
+              Add transaction
+            </Button>
           </div>
         }
       />
@@ -175,7 +185,7 @@ export default function Transactions() {
             {drafts.map((row, index) => (
               <li key={`${row.date}-${row.title}-${index}`} className="grid gap-2 rounded-xl bg-[#f4f8f5] p-3 sm:grid-cols-[7rem_1fr_8rem_6rem] sm:items-center">
                 <span className="text-xs text-[#5c6b64]">{formatDate(row.date)}</span>
-                <span className="text-sm font-medium text-[#14201c]">{row.title}</span>
+                <span className="break-words text-sm font-medium text-[#14201c]">{row.title}</span>
                 <Select
                   value={row.category}
                   onChange={(e) =>
@@ -195,11 +205,11 @@ export default function Transactions() {
               </li>
             ))}
           </ul>
-          <div className="flex gap-2">
-            <Button type="button" loading={importing} onClick={handleImport}>
+          <div className="flex flex-col gap-2 sm:flex-row">
+            <Button type="button" className="w-full sm:w-auto" loading={importing} onClick={handleImport}>
               Save statement
             </Button>
-            <Button type="button" variant="secondary" onClick={() => setDrafts(null)} disabled={importing}>
+            <Button type="button" variant="secondary" className="w-full sm:w-auto" onClick={() => setDrafts(null)} disabled={importing}>
               Cancel
             </Button>
           </div>
@@ -207,8 +217,8 @@ export default function Transactions() {
       )}
 
       <Card>
-        <div className="mb-5 flex flex-wrap items-end gap-3">
-          <div className="min-w-48 flex-1">
+        <div className="mb-5 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:flex lg:flex-wrap lg:items-end">
+          <div className="min-w-0 sm:col-span-2 lg:min-w-48 lg:flex-1">
             <Input
               placeholder="Search title or category"
               value={filters.search}
@@ -217,12 +227,14 @@ export default function Transactions() {
           </div>
 
           <Select
+            className="w-full"
             value={filters.month}
             onChange={(e) => dispatch(setFilters({ month: e.target.value }))}
             options={monthOptions}
           />
 
           <Select
+            className="w-full"
             value={filters.category}
             onChange={(e) => dispatch(setFilters({ category: e.target.value }))}
             options={[
@@ -231,7 +243,9 @@ export default function Transactions() {
             ]}
           />
 
-          <TypeTabs value={filters.type} onChange={(type) => dispatch(setFilters({ type }))} />
+          <div className="sm:col-span-2 lg:col-span-1">
+            <TypeTabs value={filters.type} onChange={(type) => dispatch(setFilters({ type }))} />
+          </div>
         </div>
 
         {rows.length === 0 ? (
@@ -427,13 +441,13 @@ function TypeTabs({
   const labels = { all: 'All', income: 'Income', expense: 'Expense' }
 
   return (
-    <div className="flex rounded-xl border border-[var(--line)] bg-white/60 p-0.5 text-sm">
+    <div className="flex w-full rounded-xl border border-[var(--line)] bg-white/60 p-0.5 text-sm lg:w-auto">
       {tabs.map((tab) => (
         <button
           key={tab}
           type="button"
           onClick={() => onChange(tab)}
-          className={`rounded-lg px-3 py-1.5 transition-colors ${
+          className={`flex-1 rounded-lg px-3 py-1.5 transition-colors lg:flex-none ${
             value === tab ? 'bg-brand text-white' : 'text-ink-muted hover:text-ink'
           }`}
         >

@@ -15,8 +15,8 @@ export default function Login() {
   const dispatch = useAppDispatch()
   const navigate = useNavigate()
 
-  const [email, setEmail] = useState('')
-  const [password, setPassword] = useState('')
+  const [email, setEmail] = useState('mittalchauhan56@gmail.com')
+  const [password, setPassword] = useState('Fintrack@123')
   const [resendMsg, setResendMsg] = useState<string | null>(null)
   const [resendBusy, setResendBusy] = useState(false)
 
@@ -64,9 +64,11 @@ export default function Login() {
         <Input
           label="Password"
           type="password"
+          passwordToggle
           value={password}
           onChange={(e) => setPassword(e.target.value)}
           required
+          autoComplete="current-password"
         />
         <Button type="submit" className="w-full py-3" loading={status === 'loading'}>
           {status === 'loading' ? 'Signing in…' : 'Sign in'}

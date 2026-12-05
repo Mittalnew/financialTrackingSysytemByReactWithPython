@@ -8,7 +8,7 @@
 
 import type { Budget, Transaction, User } from './types'
 
-const API_URL = import.meta.env.VITE_API_URL || 'http://127.0.0.1:8002'
+const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:8003'
 
 const ACCESS_KEY = 'fintrack-token'
 const REFRESH_KEY = 'fintrack-refresh'
@@ -80,7 +80,8 @@ async function tryRefresh(): Promise<boolean> {
   }
 }
 
-async function request<T>(
+/** Shared fetch wrapper. Exported for unit tests of the 401 → refresh → retry path. */
+export async function request<T>(
   path: string,
   options: RequestInit = {},
   withAuth = true,

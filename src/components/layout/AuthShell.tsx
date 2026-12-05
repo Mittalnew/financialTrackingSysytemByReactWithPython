@@ -23,12 +23,19 @@ type Props = {
   children: ReactNode
 }
 
+/** Phone scan should open the live site, never localhost. */
+const LIVE_APP_URL = 'https://fintrack-web-jtoh.onrender.com'
+
 function appUrlForQr() {
-  // Later: set VITE_PUBLIC_APP_URL to your live or LAN URL (e.g. http://192.168.x.x:5173)
-  const fromEnv = import.meta.env.VITE_PUBLIC_APP_URL as string | undefined
-  if (fromEnv?.trim()) return fromEnv.trim()
-  if (typeof window !== 'undefined') return window.location.origin
-  return 'https://fintrack.app'
+  const fromEnv = (import.meta.env.VITE_PUBLIC_APP_URL as string | undefined)?.trim()
+  if (fromEnv && !fromEnv.includes('127.0.0.1') && !fromEnv.includes('localhost')) {
+    return fromEnv
+  }
+  if (typeof window !== 'undefined') {
+    const origin = window.location.origin
+    if (!origin.includes('127.0.0.1') && !origin.includes('localhost')) return origin
+  }
+  return LIVE_APP_URL
 }
 
 /** Shared auth layout: left story carousel + QR, right form. */
@@ -113,8 +120,8 @@ export default function AuthShell({ title, subtitle, children }: Props) {
       </aside>
 
       {/* Right — form */}
-      <div className="flex items-center justify-center bg-gradient-to-br from-[#f4faf6] via-[#e8f1eb] to-[#dfeae4] p-6 sm:p-10">
-        <div className="animate-rise w-full max-w-md rounded-3xl border border-white/70 bg-white/90 p-8 shadow-[0_20px_50px_rgba(15,42,36,0.1)] backdrop-blur-md sm:p-10">
+      <div className="flex min-h-screen items-center justify-center overflow-x-hidden bg-gradient-to-br from-[#f4faf6] via-[#e8f1eb] to-[#dfeae4] p-4 sm:p-8 lg:p-10">
+        <div className="animate-rise w-full max-w-md rounded-3xl border border-white/70 bg-white/90 p-5 shadow-[0_20px_50px_rgba(15,42,36,0.1)] backdrop-blur-md sm:p-8 lg:p-10">
           <div className="mb-2 flex items-center gap-2.5 lg:hidden">
             <span className="grid h-9 w-9 place-items-center rounded-lg bg-[#0b7a6e] text-sm font-bold text-white">
               F
@@ -127,12 +134,12 @@ export default function AuthShell({ title, subtitle, children }: Props) {
 
           {/* Mobile: compact QR under form */}
           <div className="mt-8 flex items-center gap-3 rounded-2xl border border-[#d5e4da] bg-[#f7fbf8] p-3 lg:hidden">
-            <div className="rounded-xl bg-white p-2">
-              <QRCodeSVG value={qrUrl} size={72} level="M" bgColor="#ffffff" fgColor="#0f2a24" />
+            <div className="shrink-0 rounded-xl bg-white p-2">
+              <QRCodeSVG value={qrUrl} size={64} level="M" bgColor="#ffffff" fgColor="#0f2a24" />
             </div>
-            <div>
-              <p className="text-sm font-medium text-[#14201c]">Open on another phone</p>
-              <p className="mt-0.5 text-xs text-[#5c6b64]">Scan this QR in your camera app.</p>
+            <div className="min-w-0">
+              <p className="text-sm font-medium text-[#14201c]">Open on phone</p>
+              <p className="mt-0.5 text-xs leading-relaxed text-[#5c6b64]">Scan this QR to open the live site.</p>
             </div>
           </div>
         </div>
